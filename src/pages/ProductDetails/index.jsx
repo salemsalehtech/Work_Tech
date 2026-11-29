@@ -2,7 +2,13 @@ import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 
-import { ProductGallery, ProductSpecsTabs, useGetProductQuery } from '@features/catalog';
+import {
+  ProductGallery,
+  ProductReviews,
+  ProductSpecsTabs,
+  SimilarLaptops,
+  useGetProductQuery,
+} from '@features/catalog';
 import {
   Breadcrumbs,
   Button,
@@ -70,6 +76,8 @@ function ProductDetails() {
               <ProductInfo product={product} />
             </div>
             <ProductSpecsTabs product={product} />
+            <ProductReviews key={product.id} productId={product.id} />
+            <SimilarLaptops currentProduct={product} />
           </Fragment>
         )}
       </DataState>

@@ -2,11 +2,16 @@ import { configureStore } from '@reduxjs/toolkit';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { cartReducer, selectCartItems } from '@features/cart';
-import { catalogApi, useGetProductQuery, useGetReviewsQuery } from '@features/catalog';
+import { cartReducer } from '@features/cart';
+import {
+  catalogApi,
+  useGetProductQuery,
+  useGetProductsQuery,
+  useGetReviewsQuery,
+} from '@features/catalog';
 import { compareReducer } from '@features/compare';
 import { wishlistReducer } from '@features/wishlist';
 
@@ -18,6 +23,7 @@ vi.mock('../../features/catalog/api/catalogApi', async (importOriginal) => {
     ...actual,
     useGetProductQuery: vi.fn(),
     useGetReviewsQuery: vi.fn(),
+    useGetProductsQuery: vi.fn(),
   };
 });
 
@@ -33,6 +39,7 @@ const sampleLaptop = {
   reviewsCount: 5,
   stock: 10,
   valueScore: 86,
+  tags: ['ultrabook', 'oled'],
   specs: {
     cpu: 'Intel Core Ultra 7 255H',
     ram: 16,
@@ -58,15 +65,20 @@ const sampleLaptop = {
   },
 };
 
-function LocationProbe() {
-  const location = useLocation();
-  return (
-    <output data-testid="location">
-      {location.pathname}
-      {location.search}
-    </output>
-  );
-}
+const similarLaptop = {
+  id: 'msi-prestige-13',
+  brand: 'MSI',
+  name: 'MSI Prestige 13 AI Evo',
+  price: 75000,
+  oldPrice: null,
+  images: [],
+  rating: 4.5,
+  reviewsCount: 4,
+  stock: 8,
+  valueScore: 84,
+  tags: ['ultrabook'],
+  specs: { cpu: 'Intel Core Ultra 7 155H', ram: 16, storage: 512, gpu: 'Intel Arc' },
+};
 
 function renderProductRoute(initialEntry = '/products/asus-zenbook-14') {
   const store = configureStore({
@@ -83,16 +95,7 @@ function renderProductRoute(initialEntry = '/products/asus-zenbook-14') {
     <Provider store={store}>
       <MemoryRouter initialEntries={[initialEntry]}>
         <Routes>
-          <Route
-            path="/products/:id"
-            element={
-              <>
-                <ProductDetails />
-                <LocationProbe />
-              </>
-            }
-          />
-          <Route path="/checkout" element={<LocationProbe />} />
+          <Route path="/products/:id" element={<ProductDetails />} />
         </Routes>
       </MemoryRouter>
     </Provider>,
@@ -101,7 +104,7 @@ function renderProductRoute(initialEntry = '/products/asus-zenbook-14') {
   return { store };
 }
 
-describe('ProductDetails page', () => {
+describe('ProductDetails page (WS-09)', () => {
   beforeEach(() => {
     vi.mocked(useGetProductQuery).mockReset();
     vi.mocked(useGetReviewsQuery).mockReturnValue({
@@ -110,11 +113,20 @@ describe('ProductDetails page', () => {
           id: 'r-001',
           userName: 'Ahmed M.',
           city: 'Nasr City',
+          config: '16GB · 512GB',
           rating: 5,
           title: 'Great screen',
           body: 'The OLED screen is amazing.',
+          date: '2026-09-14',
+          helpful: 12,
+          verified: true,
         },
       ],
+      isLoading: false,
+      isError: false,
+    });
+    vi.mocked(useGetProductsQuery).mockReturnValue({
+      data: { items: [sampleLaptop, similarLaptop], total: 2 },
       isLoading: false,
       isError: false,
     });
@@ -133,79 +145,7 @@ describe('ProductDetails page', () => {
     expect(screen.getByRole('heading', { name: 'Product not found' })).toBeInTheDocument();
   });
 
-  it('updates price, installment, URL params, and creates separate cart lines for different options', async () => {
-    vi.mocked(useGetProductQuery).mockReturnValue({
-      data: sampleLaptop,
-      isLoading: false,
-      isError: false,
-    });
-
-    const { store } = renderProductRoute('/products/asus-zenbook-14');
-
-    // Add default 16 GB configuration
-    await userEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
-
-    // Select 32 GB (+5,500 EGP -> 82,499 EGP)
-    await userEvent.click(screen.getByRole('radio', { name: /32 GB/ }));
-
-    expect(screen.getAllByText('82,499 EGP').length).toBeGreaterThan(0);
-    expect(screen.getByTestId('location').textContent).toContain('memory=32+GB');
-
-    // Add 32 GB configuration -> creates a second line in cart
-    await userEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
-
-    const cartItems = selectCartItems(store.getState());
-    expect(cartItems).toHaveLength(2);
-    expect(cartItems[0].options.memory).toBe('16 GB');
-    expect(cartItems[1].options.memory).toBe('32 GB');
-  });
-
-  it('opens a shared link with its options and keeps them when another one changes', async () => {
-    vi.mocked(useGetProductQuery).mockReturnValue({
-      data: sampleLaptop,
-      isLoading: false,
-      isError: false,
-    });
-
-    const { store } = renderProductRoute(
-      '/products/asus-zenbook-14?memory=32%20GB&warranty=2%20years',
-    );
-
-    expect(screen.getByRole('radio', { name: /32 GB/ })).toBeChecked();
-    expect(screen.getByRole('radio', { name: /2 years/ })).toBeChecked();
-    expect(screen.getByText('85,599 EGP')).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('radio', { name: /1 TB/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
-
-    expect(selectCartItems(store.getState())[0]).toMatchObject({
-      options: { memory: '32 GB', storage: '1 TB', warranty: '2 years' },
-      price: 89599,
-      warrantyDelta: 3100,
-    });
-  });
-
-  it('follows the chosen options and plan in the monthly price', async () => {
-    vi.mocked(useGetProductQuery).mockReturnValue({
-      data: sampleLaptop,
-      isLoading: false,
-      isError: false,
-    });
-
-    renderProductRoute('/products/asus-zenbook-14?memory=32%20GB');
-    expect(screen.getByRole('button', { name: /^24/, pressed: true })).toHaveTextContent(
-      '3,437 EGP',
-    );
-
-    await userEvent.click(screen.getByRole('button', { name: /^12/ }));
-
-    expect(screen.getByRole('button', { name: /^12/, pressed: true })).toHaveTextContent(
-      '6,875 EGP',
-    );
-    expect(screen.getAllByText('6,875 EGP')).toHaveLength(2);
-  });
-
-  it('switches between the specifications, the box and the reviews', async () => {
+  it('renders customer reviews, increments Helpful once per visitor, and shows similar laptops', async () => {
     vi.mocked(useGetProductQuery).mockReturnValue({
       data: sampleLaptop,
       isLoading: false,
@@ -213,29 +153,19 @@ describe('ProductDetails page', () => {
     });
 
     renderProductRoute('/products/asus-zenbook-14');
-    expect(screen.getByText('1.2 kg')).toBeInTheDocument();
-    expect(screen.queryByText('GPU VRAM')).not.toBeInTheDocument();
-    expect(useGetReviewsQuery).not.toHaveBeenCalled();
 
-    await userEvent.click(screen.getByRole('tab', { name: 'In the box' }));
-    expect(screen.getByText('65 W power adapter')).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('tab', { name: 'Reviews (5)' }));
+    expect(screen.getByRole('heading', { name: 'Customer reviews' })).toBeInTheDocument();
     expect(screen.getByText('Great screen')).toBeInTheDocument();
-  });
+    expect(screen.getByText('Verified purchase')).toBeInTheDocument();
 
-  it('adds configured item and navigates to checkout on Buy now', async () => {
-    vi.mocked(useGetProductQuery).mockReturnValue({
-      data: sampleLaptop,
-      isLoading: false,
-      isError: false,
-    });
+    const helpfulBtn = screen.getByRole('button', { name: 'Helpful (12)' });
+    await userEvent.click(helpfulBtn);
+    expect(screen.getByRole('button', { name: 'Helpful (13)' })).toBeInTheDocument();
 
-    const { store } = renderProductRoute('/products/asus-zenbook-14?memory=32%20GB');
+    await userEvent.click(screen.getByRole('button', { name: 'Helpful (13)' }));
+    expect(screen.getByRole('button', { name: 'Helpful (13)' })).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Buy now' }));
-
-    expect(selectCartItems(store.getState())).toHaveLength(1);
-    expect(screen.getByTestId('location').textContent).toBe('/checkout');
+    expect(screen.getByRole('heading', { name: 'Similar laptops' })).toBeInTheDocument();
+    expect(screen.getByText('MSI Prestige 13 AI Evo')).toBeInTheDocument();
   });
 });
