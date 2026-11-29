@@ -1,4 +1,11 @@
 {
+  "compareBar": {
+    "ariaLabel": "Laptop comparison ({{count}} of {{max}} selected)",
+    "label": "Compare",
+    "removeItem": "Remove {{name}}",
+    "clear": "Clear",
+    "compareNow": "Compare now →"
+  },
   "productCard": {
     "addToCart": "Add to cart",
     "outOfStock": "Out of stock",

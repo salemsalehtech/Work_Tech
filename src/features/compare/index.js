@@ -6,3 +6,4 @@ export {
   selectCompareIds,
   toggleCompare,
 } from './compareSlice';
+export { default as CompareBar } from './components/CompareBar';

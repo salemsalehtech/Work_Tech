@@ -8,7 +8,6 @@ import { CATEGORIES } from '../../model/categories';
 
 import styles from './CategoryNav.module.css';
 
-/** Category row of the store: every link opens the catalog, and the open one is marked. */
 function CategoryNav() {
   const { t } = useTranslation('catalog');
   const { pathname } = useLocation();

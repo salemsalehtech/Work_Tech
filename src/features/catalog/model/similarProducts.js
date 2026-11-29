@@ -1,7 +1,3 @@
-/**
- * Returns up to `limit` (default 4) similar products matching the current product's
- * category tags and ordered by closest price.
- */
 export function getSimilarProducts(currentProduct, products = [], limit = 4) {
   if (!currentProduct) return [];
 

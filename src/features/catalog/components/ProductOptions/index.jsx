@@ -5,7 +5,6 @@ import { formatPrice } from '@shared/utils';
 
 import styles from './ProductOptions.module.css';
 
-/** Memory, storage and warranty of a laptop. selection is { memory, storage, warranty } labels. */
 function ProductOptions({ options, selection, onChange }) {
   const { t, i18n } = useTranslation('catalog');
 

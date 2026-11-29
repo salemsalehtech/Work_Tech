@@ -1,7 +1,3 @@
-/**
- * Computes average rating, total count, recommendation rate, and 5..1 star counts
- * from a product's reviews array. The sum of all distribution counts equals reviews.length.
- */
 export function summarizeReviews(reviews = []) {
   const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
   const total = reviews.length;
@@ -39,9 +35,6 @@ export function summarizeReviews(reviews = []) {
   };
 }
 
-/**
- * Sorts reviews by 'newest', 'rating' (highest), or 'helpful' (most helpful, including local vote).
- */
 export function sortReviews(reviews = [], sortBy = 'newest', helpfulIds = new Set()) {
   const list = [...reviews];
 

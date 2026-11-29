@@ -11,6 +11,7 @@ import SearchResults from '.';
 vi.mock('../../features/catalog/api/catalogApi', () => ({
   catalogApi: {},
   useGetProductsQuery: vi.fn(),
+  useGetProductsByIdsQuery: vi.fn(() => ({ data: [] })),
 }));
 
 const rogLaptop = {

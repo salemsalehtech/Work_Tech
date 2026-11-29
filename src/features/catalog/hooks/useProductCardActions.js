@@ -6,12 +6,6 @@ import { selectWishlistItems, toggleWishlist } from '@features/wishlist';
 
 import { specsLine } from '../components/ProductCard/specsLine';
 
-/**
- * Connects a product to the cart, the wishlist and compare.
- *   const actionsOf = useProductCardActions();
- *   <ProductCard product={product} {...actionsOf(product)} />
- * Product details also passes the chosen options: actionsOf(product, { selection }).
- */
 export function useProductCardActions() {
   const dispatch = useDispatch();
   const wishlist = useSelector(selectWishlistItems);

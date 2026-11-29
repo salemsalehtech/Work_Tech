@@ -7,7 +7,6 @@ import { MULTI_FILTERS, RATING_VALUES } from '../../model/filterOptions';
 
 import styles from './ProductFilters.module.css';
 
-/** Keeps the typed price local, and writes it to the URL on blur or Enter. */
 function PriceInput({ id, label, placeholder, value, onCommit }) {
   const [draft, setDraft] = useState(value);
 
@@ -52,7 +51,6 @@ function MultiFilter({ filter, values, onChange }) {
   );
 }
 
-/** The catalog filters: the sidebar on desktop, inside a Drawer below 1200px, which name them. */
 function ProductFilters({
   filters,
   activeCount,

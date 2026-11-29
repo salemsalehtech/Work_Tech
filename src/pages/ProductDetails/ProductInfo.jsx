@@ -29,7 +29,6 @@ function StockBadge({ stock }) {
   );
 }
 
-/** The chosen options live in the URL, so a configured laptop can be shared and survives a reload. */
 function ProductInfo({ product }) {
   const { t } = useTranslation('catalog');
   const navigate = useNavigate();

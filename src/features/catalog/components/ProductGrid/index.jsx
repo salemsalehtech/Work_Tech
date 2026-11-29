@@ -6,7 +6,6 @@ import { PAGE_SIZE } from '../../model/catalogParams';
 
 import styles from './ProductGrid.module.css';
 
-/** The product cards with "showing 9 of 40" and load more under them. */
 export function ProductGrid({ children, shown, total, onLoadMore, isLoadingMore = false }) {
   const { t } = useTranslation('catalog');
 

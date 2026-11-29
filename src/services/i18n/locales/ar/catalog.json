@@ -1,4 +1,11 @@
 {
+  "compareBar": {
+    "ariaLabel": "مقارنة اللابتوبات (تم اختيار {{count}} من {{max}})",
+    "label": "مقارنة",
+    "removeItem": "إزالة {{name}}",
+    "clear": "مسح",
+    "compareNow": "قارن الآن ←"
+  },
   "productCard": {
     "addToCart": "أضف إلى السلة",
     "outOfStock": "نفدت الكمية",

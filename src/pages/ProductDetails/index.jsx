@@ -9,6 +9,7 @@ import {
   SimilarLaptops,
   useGetProductQuery,
 } from '@features/catalog';
+import { CompareBar } from '@features/compare';
 import {
   Breadcrumbs,
   Button,
@@ -78,6 +79,7 @@ function ProductDetails() {
             <ProductSpecsTabs product={product} />
             <ProductReviews key={product.id} productId={product.id} />
             <SimilarLaptops currentProduct={product} />
+            <CompareBar />
           </Fragment>
         )}
       </DataState>

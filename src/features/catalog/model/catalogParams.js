@@ -17,13 +17,11 @@ function parseNonNegativeNumber(value) {
   return Number.isFinite(number) && number >= 0 ? number : undefined;
 }
 
-/** The page in the URL, or 1 when it is missing or not a positive number. */
 export function currentPage(searchParams) {
   const page = Math.floor(Number(searchParams.get('page') ?? 1));
   return Number.isFinite(page) && page > 0 ? page : 1;
 }
 
-/** What json-server should match for one filter; values that are not an option are dropped. */
 function matchesOf({ key, options }, searchParams) {
   const values = searchParams.getAll(key).map((value) => value.trim());
   const matches = options
@@ -33,15 +31,12 @@ function matchesOf({ key, options }, searchParams) {
 }
 
 /**
- * Turns the catalog URL into json-server params.
- * "Load more" keeps _page at 1 and grows _limit, so the list stays whole.
  * @param {URLSearchParams | string} input
  */
 export function toApiParams(input) {
   const searchParams = input instanceof URLSearchParams ? input : new URLSearchParams(input);
   const inStock = searchParams.get('inStock');
   const category = findCategory(searchParams.get('category'))?.params ?? {};
-  // A price limit of the category and of the visitor: the lower one counts.
   const maxPrices = [parseNonNegativeNumber(searchParams.get('max')), category.price_lte].filter(
     (price) => price !== undefined,
   );

@@ -1,8 +1,3 @@
-/**
- * Filters that take several values.
- * key: the URL param · param: the json-server field · match: what to send, when it is not the value itself.
- * Labels are brand and product names, or a key of the catalog namespace.
- */
 export const MULTI_FILTERS = [
   {
     key: 'brand',

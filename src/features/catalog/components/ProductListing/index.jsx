@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
+import { CompareBar } from '@features/compare';
 import { Button, DataState, Drawer, EmptyState, Select } from '@shared/components/ui';
 
 import { useGetProductsQuery } from '../../api/catalogApi';
@@ -15,7 +16,6 @@ import { GridSkeleton, ProductGrid } from '../ProductGrid';
 
 import styles from './ProductListing.module.css';
 
-/** The laptops of the current URL with sort, filters and load more. Used by Products and Search. */
 function ProductListing({ title, emptyTitle, emptyText, emptyAction }) {
   const { t } = useTranslation('catalog');
   const [searchParams] = useSearchParams();
@@ -113,6 +113,7 @@ function ProductListing({ title, emptyTitle, emptyText, emptyAction }) {
       <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title={t('filters.title')}>
         {filterPanel}
       </Drawer>
+      <CompareBar />
     </>
   );
 }

@@ -13,8 +13,6 @@ export const PRODUCT_TAGS = {
 };
 
 /**
- * Returns the first configured tag definition ({ labelKey, tone }) for a product's tags array,
- * or null when no known tag matches.
  * @param {string[]} [tags]
  */
 export function getProductTag(tags = []) {

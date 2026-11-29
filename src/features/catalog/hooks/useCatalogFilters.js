@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import { currentPage } from '../model/catalogParams';
 import { FILTER_KEYS, MULTI_FILTERS } from '../model/filterOptions';
 
-/** Reads and writes the catalog filters, sort and page in the URL. */
 export function useCatalogFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
 

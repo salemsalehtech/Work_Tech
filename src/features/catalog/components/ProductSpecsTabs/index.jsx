@@ -74,7 +74,6 @@ function ReviewsPanel({ productId }) {
   );
 }
 
-/** Specifications, In the box and Reviews of a laptop. The reviews load when their tab opens. */
 function ProductSpecsTabs({ product }) {
   const { t } = useTranslation('catalog');
   const [tab, setTab] = useState('specs');
